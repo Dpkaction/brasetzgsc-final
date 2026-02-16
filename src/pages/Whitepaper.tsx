@@ -37,7 +37,7 @@ const Whitepaper = () => {
     {
       icon: Coins,
       title: "Metal Backing",
-      formula: "1 GSC = 0.1g Gold + 0.8g Silver",
+      formula: "1 GSC = 0.01g Gold + 0.08g Silver",
       description: "Each GSC unit is backed by physical precious metals maintaining the historic 1:8 gold-to-silver ratio.",
     },
     {
@@ -49,8 +49,14 @@ const Whitepaper = () => {
     {
       icon: Shield,
       title: "GSC Supply Cap",
-      formula: "2,079,968 GSC",
+      formula: "2,079,968 BGSC",
       description: "Hard-capped supply makes the system fully deflationary once the metal cap is reached.",
+    },
+    {
+      icon: BookOpen,
+      title: "BGSC Conversion",
+      formula: "1 BGSC = 100 GSC Coin",
+      description: "One BGSC (Big GSC) equals 100 GSC coins, providing flexibility for different transaction scales.",
     },
     {
       icon: Clock,
@@ -78,12 +84,8 @@ const Whitepaper = () => {
               <span className="text-gradient-gold">GSC</span> Whitepaper
             </h1>
             <p className="text-muted-foreground text-lg mb-8 animate-fade-in-up delay-200">
-              A comprehensive guide to the Virtual Asset Gold & Silver ecosystem
+              A comprehensive guide to Virtual Asset Gold & Silver ecosystem
             </p>
-            <Button className="btn-gold animate-fade-in-up delay-300">
-              <Download className="w-5 h-5 mr-2" />
-              Download PDF
-            </Button>
           </div>
         </div>
       </section>

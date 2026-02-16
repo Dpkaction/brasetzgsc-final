@@ -1196,6 +1196,9 @@ const GSCFullWallet = () => {
                       {getActiveWallet()?.address}
                     </div>
                   </div>
+                  <div className="text-xs sm:text-sm text-gray-300">
+                    Follow on linkedin and messege your receiving addresss and get 1 gsc.
+                  </div>
                   <Button onClick={copyAddress} className="w-full py-2 sm:py-3">
                     <Copy className="w-4 h-4 mr-2" />
                     Copy Address

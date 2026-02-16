@@ -264,6 +264,24 @@ const HeroSection = ({ showAdminPanel: externalShowAdminPanel, setShowAdminPanel
             </Button>
           </div>
 
+          {/* WhatsApp Community Link */}
+          <div className="animate-fade-in-up delay-300 px-4">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card-gold">
+              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <span className="text-sm text-gold font-medium">
+                Join our core community - 
+                <a 
+                  href="https://chat.whatsapp.com/L9OHYAl4UYtF2Um8pc79Gj" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="ml-1 underline hover:text-gold/80 transition-colors"
+                >
+                  Group
+                </a>
+              </span>
+            </div>
+          </div>
+
           {/* Wallet Access Section */}
           <div className="mt-8 sm:mt-12 animate-fade-in-up delay-300 px-4">
             <div className="glass-card-gold p-6 sm:p-8 rounded-2xl max-w-3xl mx-auto">

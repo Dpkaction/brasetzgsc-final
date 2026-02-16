@@ -84,7 +84,7 @@ const AboutSection = () => {
               <div className="font-display text-3xl md:text-4xl font-bold text-gold mb-1">
                 2.08M
               </div>
-              <div className="text-sm text-muted-foreground">Max GSC Supply</div>
+              <div className="text-sm text-muted-foreground">Max BGSC Supply</div>
             </div>
             <div>
               <div className="font-display text-3xl md:text-4xl font-bold text-silver-light mb-1">

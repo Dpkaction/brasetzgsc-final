@@ -22,6 +22,7 @@ const Ambassador = () => {
     socialMedia: "",
     socialMediaLink: "",
     motivation: "",
+    interestedToBuyGSC: "",
   });
 
   const handleChange = (field: string, value: string) => {
@@ -111,6 +112,7 @@ const Ambassador = () => {
 🏙️ City: ${formData.city || "Not provided"}
 📱 Social Media: ${formData.socialMedia || "Not provided"}
 🔗 Social Media Link: ${formData.socialMediaLink || "Not provided"}
+💰 Interested to buy GSC Coin: ${formData.interestedToBuyGSC || "Not provided"}
 
 💭 Motivation:
 ${formData.motivation || "Not provided"}
@@ -187,6 +189,7 @@ ${formData.motivation || "Not provided"}
           socialMedia: "",
           socialMediaLink: "",
           motivation: "",
+          interestedToBuyGSC: "",
         });
       } else {
         console.log("❌ Telegram send failed:", responseData?.description || "Unknown error");
@@ -290,7 +293,7 @@ ${formData.motivation || "Not provided"}
           <div className="max-w-2xl mx-auto">
             <div className="text-center mb-10">
               <h2 className="font-display text-2xl md:text-3xl font-bold mb-3">
-                Apply to be a <span className="text-gradient-gold">Partner</span>
+                Apply to be a <span className="text-gradient-gold">Partner/Validator</span>
               </h2>
               <p className="text-muted-foreground">
                 Fill out the form below and we'll get back to you
@@ -448,6 +451,22 @@ ${formData.motivation || "Not provided"}
                   value={formData.motivation}
                   onChange={(e) => handleChange("motivation", e.target.value)}
                   className="bg-input border-border focus:border-gold min-h-[120px]"
+                />
+              </div>
+
+              {/* Interested to Buy GSC Coin */}
+              <div className="space-y-2">
+                <Label htmlFor="interestedToBuyGSC" className="flex items-center gap-2">
+                  <Award className="w-4 h-4 text-gold" />
+                  If you interested to buy GSC Coin, enter your address
+                </Label>
+                <Input
+                  id="interestedToBuyGSC"
+                  type="text"
+                  placeholder="Enter your wallet address (optional)"
+                  value={formData.interestedToBuyGSC}
+                  onChange={(e) => handleChange("interestedToBuyGSC", e.target.value)}
+                  className="bg-input border-border focus:border-gold"
                 />
               </div>
 
