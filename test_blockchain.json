@@ -1,0 +1,21 @@
+{
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": 1640995200000,
+      "transactions": [],
+      "previousHash": "0",
+      "hash": "genesis_hash_12345",
+      "nonce": 0
+    }
+  ],
+  "balances": {
+    "test_wallet_1": 1000,
+    "test_wallet_2": 500
+  },
+  "mempool": [],
+  "pending_transactions": [],
+  "difficulty": 4,
+  "mining_reward": 50,
+  "total_supply": 21750000000000
+}

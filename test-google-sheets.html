@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Google Sheets</title>
+</head>
+<body>
+    <h1>Test Google Sheets Integration</h1>
+    
+    <button onclick="testGoogleSheets()">Test Send to Google Sheets</button>
+    
+    <div id="result"></div>
+    
+    <script>
+        async function testGoogleSheets() {
+            const testData = {
+                "type": "GSC_TRANSACTION",
+                "timestamp": new Date().toISOString(),
+                "transaction": {
+                    "tx_id": "test_tx_" + Date.now(),
+                    "sender": "GSC1test_sender",
+                    "receiver": "GSC1test_receiver",
+                    "amount": 1.0,
+                    "fee": 0.1,
+                    "timestamp": new Date().getTime() / 1000,
+                    "signature": "test_signature"
+                }
+            };
+            
+            const jsonString = JSON.stringify(testData);
+            console.log('Sending:', jsonString);
+            
+            const formData = new FormData();
+            formData.append("transaction", jsonString);
+            
+            const response = await fetch("https://script.google.com/macros/s/AKfycby2RdBV7yEuLIgBJXDgbXGN_ZShPsjribLnC_e4G53OgG3_me1tMjfJiprheox0O6yg/exec", {
+                method: "POST",
+                body: formData,
+                mode: "no-cors"
+            });
+            
+            console.log('Response type:', response.type);
+            
+            if (response.type === 'opaque') {
+                document.getElementById('result').innerHTML = '✅ Request sent successfully!';
+            } else {
+                const result = await response.json();
+                document.getElementById('result').innerHTML = JSON.stringify(result);
+            }
+        }
+    </script>
+</body>
+</html>
