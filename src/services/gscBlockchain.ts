@@ -30,6 +30,7 @@ export interface GSCWallet {
   balance: number;
   created: string;
   encrypted: boolean;
+  isActive?: boolean;
 }
 
 export interface GSCBlockchain {
@@ -48,29 +49,26 @@ class GSCBlockchainService {
   private storage_key = "gsc_blockchain_data";
 
   constructor() {
-    this.loadBlockchain();
+    this.blockchain = this.loadBlockchain();
   }
 
-  private loadBlockchain(): void {
+  private loadBlockchain(): GSCBlockchain {
     try {
       console.log("=== LOADING BLOCKCHAIN ===");
-      
-      // First try to load from Supabase (latest active uploads)
-      this.loadFromSupabase().then(supabaseData => {
-        if (supabaseData) {
-          console.log("Loaded blockchain from Supabase:", supabaseData);
-          this.blockchain = supabaseData;
-          this.saveBlockchain();
-          return;
-        }
-        
-        // Fallback to localStorage
-        this.loadFromLocalStorage();
-      });
-      
+
+      // Load synchronously from localStorage for predictable initialization.
+      // Supabase refresh should be triggered explicitly via refreshFromSupabase().
+      this.loadFromLocalStorage();
+
+      if (!this.blockchain) {
+        this.createGenesisBlock();
+      }
+
+      return this.blockchain!;
     } catch (error) {
       console.error("Error loading blockchain:", error);
       this.createGenesisBlock();
+      return this.blockchain!;
     }
   }
 
@@ -107,7 +105,8 @@ class GSCBlockchainService {
                 public_key: "",
                 balance: Math.max(0, balance as number),
                 created: new Date().toISOString(),
-                encrypted: false
+                encrypted: false,
+                isActive: true
               };
               blockchain.wallets.push(wallet);
             }
@@ -155,7 +154,8 @@ class GSCBlockchainService {
               public_key: "",
               balance: Math.max(0, balance as number),
               created: new Date().toISOString(),
-              encrypted: false
+              encrypted: false,
+              isActive: true
             };
             this.blockchain!.wallets.push(wallet);
           }
@@ -216,9 +216,34 @@ class GSCBlockchainService {
   async refreshFromSupabase(): Promise<boolean> {
     try {
       console.log("🔄 Refreshing blockchain from Supabase...");
+
+      // Preserve locally created/imported wallets (private keys, names) across refresh.
+      const localWallets = Array.isArray(this.blockchain?.wallets) ? this.blockchain!.wallets : [];
+
       const supabaseData = await this.loadFromSupabase();
       if (supabaseData) {
-        this.blockchain = supabaseData;
+        const mergedByAddress = new Map<string, GSCWallet>();
+
+        for (const w of supabaseData.wallets || []) {
+          if (w && w.address) mergedByAddress.set(w.address, w);
+        }
+
+        for (const w of localWallets) {
+          if (!w || !w.address) continue;
+          const existing = mergedByAddress.get(w.address);
+          mergedByAddress.set(w.address, {
+            ...(existing || w),
+            ...w,
+            balance: (supabaseData.balances && supabaseData.balances[w.address] !== undefined)
+              ? Math.max(0, supabaseData.balances[w.address] as number)
+              : (existing?.balance ?? w.balance),
+          });
+        }
+
+        this.blockchain = {
+          ...supabaseData,
+          wallets: Array.from(mergedByAddress.values()),
+        };
         this.saveBlockchain();
         console.log("✅ Blockchain refreshed from Supabase");
         return true;
@@ -369,15 +394,12 @@ class GSCBlockchainService {
       this.createGenesisBlock();
     }
 
-    // Clear all existing wallets for clean state
-    this.clearAllWallets();
-
     // Validate wallet name
     if (!name || !name.trim()) {
       throw new Error("Wallet name is required");
     }
 
-    // Check for duplicate wallet names (shouldn't matter after clearing, but good practice)
+    // Check for duplicate wallet names
     const existingWallet = this.blockchain.wallets.find(w => w && w.name === name.trim());
     if (existingWallet) {
       throw new Error("Wallet name already exists");
@@ -398,8 +420,11 @@ class GSCBlockchainService {
       throw new Error("Address collision detected, please try again");
     }
 
-    // Get initial balance from blockchain if exists
-    const balance = this.getWalletBalance(address);
+    // Get initial balance from blockchain if exists, or set to 0 for new wallets
+    let balance = 0;
+    if (this.blockchain.balances && this.blockchain.balances[address]) {
+      balance = this.blockchain.balances[address];
+    }
 
     const wallet: GSCWallet = {
       name: name.trim(),
@@ -408,7 +433,8 @@ class GSCBlockchainService {
       public_key: publicKey,
       balance: balance,
       created: new Date().toISOString(),
-      encrypted: !!passphrase
+      encrypted: !!passphrase,
+      isActive: true
     };
 
     this.blockchain!.wallets.push(wallet);
@@ -471,7 +497,8 @@ class GSCBlockchainService {
       public_key: publicKey,
       balance: balance,
       created: new Date().toISOString(),
-      encrypted: false
+      encrypted: false,
+      isActive: true
     };
 
     this.blockchain!.wallets.push(wallet);
@@ -570,7 +597,8 @@ class GSCBlockchainService {
         public_key: public_key || await this.generatePublicKeyFromPrivate(private_key),
         balance: balance,
         created: new Date().toISOString(),
-        encrypted: false
+        encrypted: false,
+        isActive: true
       };
 
       this.blockchain!.wallets.push(wallet);

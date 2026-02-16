@@ -23,6 +23,7 @@ const WalletPage = () => {
     setTimeout(() => {
       setIsReloading(false);
     }, 1000);
+
   };
 
   useEffect(() => {

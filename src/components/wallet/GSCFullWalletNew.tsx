@@ -36,6 +36,7 @@ const GSCFullWallet = () => {
   const [wallets, setWallets] = useState<GSCWallet[]>([]);
   const [selectedWallet, setSelectedWallet] = useState<string | null>(null);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [isCreatingWallet, setIsCreatingWallet] = useState(false);
   const [showCreateWallet, setShowCreateWallet] = useState(false);
   const [showBackupWallet, setShowBackupWallet] = useState(false);
   const [showRestoreWallet, setShowRestoreWallet] = useState(false);
@@ -72,64 +73,83 @@ const GSCFullWallet = () => {
   const [searchError, setSearchError] = useState("");
   const [isSending, setIsSending] = useState(false);
 
+  const dedupeWalletsByAddress = (list: GSCWallet[]): GSCWallet[] => {
+    const byAddress = new Map<string, GSCWallet>();
+    for (const w of list) {
+      if (!w || !w.address) continue;
+      byAddress.set(w.address, w);
+    }
+    return Array.from(byAddress.values());
+  };
+
   const loadWallets = async (activeBlockchainData?: any) => {
     try {
       let loadedWallets = gscBlockchainService.getWallets();
       console.log("=== LOADING WALLETS ===");
       console.log("All wallets from service:", loadedWallets);
       
-      // If we have active blockchain data, filter wallets to only show those from this file
-      if (activeBlockchainData && activeBlockchainData.balances) {
-        const activeWalletAddresses = Object.keys(activeBlockchainData.balances);
-        console.log("Active blockchain wallet addresses:", activeWalletAddresses);
-        
-        loadedWallets = loadedWallets.filter(wallet => {
-          const isActive = activeWalletAddresses.includes(wallet.address);
-          console.log(`Wallet ${wallet.address} is in active file: ${isActive}`);
-          return isActive;
-        });
-        
-        console.log("Filtered wallets for active file:", loadedWallets);
-      }
-      
-      // Ensure loadedWallets is an array
+      // Always show all created wallets
       if (!Array.isArray(loadedWallets)) {
         console.warn("getWallets() did not return an array, using empty array");
         setWallets([]);
         return;
       }
       
-      // Update each wallet with real blockchain balance
-      const walletsWithRealBalance = loadedWallets.map(wallet => {
-        if (!wallet || !wallet.address) {
-          console.warn("Invalid wallet object:", wallet);
-          return wallet;
-        }
+      // Show all wallets, but prioritize those with blockchain balances
+      if (activeBlockchainData && activeBlockchainData.balances) {
+        const activeWalletAddresses = Object.keys(activeBlockchainData.balances || {});
+        console.log("Active blockchain wallet addresses:", activeWalletAddresses);
         
-        const balance = gscBlockchainService.getWalletBalance(wallet.address);
-        console.log(`Wallet ${wallet.address}: balance ${balance} GSC`);
-        return {
-          ...wallet,
-          balance: balance || 0
-        };
-      });
+        // Sort wallets: those with blockchain balance first, then others
+        loadedWallets.sort((a, b) => {
+          const aHasBalance = activeWalletAddresses.includes(a.address);
+          const bHasBalance = activeWalletAddresses.includes(b.address);
+          
+          if (aHasBalance && !bHasBalance) return -1; // a comes first
+          if (!aHasBalance && bHasBalance) return 1;  // b comes first
+          return 0; // maintain original order
+        });
+        
+        // Update balances for wallets that exist in blockchain
+        loadedWallets = loadedWallets.map(wallet => {
+          if (!wallet || !wallet.address) {
+            return null;
+          }
+          
+          const balance = activeBlockchainData.balances[wallet.address] || 0;
+          console.log(`Wallet ${wallet.name} (${wallet.address}): balance ${balance} GSC`);
+          return {
+            ...wallet,
+            balance: balance
+          };
+        }).filter(wallet => wallet !== null);
+
+        loadedWallets = dedupeWalletsByAddress(loadedWallets as GSCWallet[]);
+        console.log("Updated wallets with blockchain balances:", loadedWallets);
+      }
       
-      // Only set wallets if we don't have a selected wallet (to preserve isolation)
-      if (!selectedWallet || walletsWithRealBalance.length === 0) {
-        setWallets(walletsWithRealBalance);
-        console.log("Wallets with real balance:", walletsWithRealBalance);
-        
-        // Set first wallet as selected if none selected
-        if (walletsWithRealBalance.length > 0 && walletsWithRealBalance[0]) {
-          console.log("Setting first wallet as selected:", walletsWithRealBalance[0].name);
-          setSelectedWallet(walletsWithRealBalance[0].name);
-        }
-      } else {
-        // Update only the balance of the currently selected wallet
-        const currentWallet = walletsWithRealBalance.find(w => w && w.name === selectedWallet);
-        if (currentWallet) {
-          setWallets([currentWallet]);
-          console.log("Updated current wallet balance:", currentWallet);
+      loadedWallets = dedupeWalletsByAddress(loadedWallets as GSCWallet[]);
+      
+      // Set wallets array
+      setWallets(loadedWallets);
+      console.log("Final wallets array:", loadedWallets);
+      
+      // Only auto-select first wallet if none selected AND we're not creating a new wallet
+      if (!selectedWallet && !isCreatingWallet && loadedWallets.length > 0 && loadedWallets[0]) {
+        console.log("Setting first wallet as selected:", loadedWallets[0].address);
+        setSelectedWallet(loadedWallets[0].address);
+      }
+      
+      // IMPORTANT: Don't override selected wallet if it already exists and is in the wallet list
+      // OR if we're in the middle of creating a new wallet
+      if (selectedWallet && !isCreatingWallet) {
+        const selectedWalletExists = loadedWallets.find(w => w.address === selectedWallet);
+        if (selectedWalletExists) {
+          console.log("Preserving selected wallet:", selectedWallet);
+          // Don't change the selected wallet - keep the user's choice
+        } else {
+          console.log("Selected wallet not found in list, selecting first available");
+          setSelectedWallet(loadedWallets[0]?.address || null);
         }
       }
       
@@ -145,7 +165,13 @@ const GSCFullWallet = () => {
     if (!Array.isArray(wallets) || wallets.length === 0) {
       return null;
     }
-    return wallets.find(w => w && w.name === selectedWallet) || null;
+    
+    try {
+      return wallets.find(w => w && w.address === selectedWallet) || null;
+    } catch (error) {
+      console.error("Error getting active wallet:", error);
+      return null;
+    }
   };
 
   const loadTransactionHistory = () => {
@@ -163,21 +189,21 @@ const GSCFullWallet = () => {
         
         // Transform raw transactions into the expected format
         const transformedHistory = Array.isArray(history) ? history.map(tx => {
-          if (!tx || !tx.tx_id) {
+          if (!tx || typeof tx !== 'object' || !tx.tx_id) {
             console.warn("Invalid transaction object:", tx);
             return null;
           }
           
           const isSent = tx.sender === activeWallet.address;
           const counterparty = isSent ? tx.receiver : tx.sender;
-          const date = new Date(tx.timestamp * 1000).toLocaleDateString();
+          const date = new Date((tx.timestamp || 0) * 1000).toLocaleDateString();
           
           return {
             transaction: tx,
             type: isSent ? 'sent' as const : 'received' as const,
-            amount: isSent ? -tx.amount : tx.amount,
-            counterparty: counterparty,
-            timestamp: tx.timestamp,
+            amount: isSent ? -(tx.amount || 0) : (tx.amount || 0),
+            counterparty: counterparty || 'Unknown',
+            timestamp: tx.timestamp || 0,
             date: date
           };
         }).filter(item => item !== null) : [];
@@ -355,43 +381,127 @@ const GSCFullWallet = () => {
 
 
   const handleCreateWallet = async () => {
+    // Professional wallet name validation
     if (!walletName.trim()) {
       toast({
-        title: "Error",
+        title: "Validation Error",
         description: "Please enter a wallet name",
         variant: "destructive",
       });
       return;
     }
 
+    // Check wallet name length
+    if (walletName.trim().length < 3) {
+      toast({
+        title: "Validation Error", 
+        description: "Wallet name must be at least 3 characters long",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Check wallet name format (letters/numbers/spaces/_/-)
+    if (!/^[a-zA-Z0-9\s_-]+$/.test(walletName.trim())) {
+      toast({
+        title: "Validation Error",
+        description: "Wallet name can only contain letters, numbers, spaces, '_' and '-'",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const baseName = walletName.trim();
+    const allKnownWallets = dedupeWalletsByAddress([
+      ...wallets,
+      ...(Array.isArray(gscBlockchainService.getWallets()) ? gscBlockchainService.getWallets() : []),
+    ]);
+    const nameExists = (name: string) =>
+      allKnownWallets.some(w => w?.name?.toLowerCase() === name.toLowerCase());
+
+    // If name already exists, automatically generate a unique name (professional UX)
+    let finalName = baseName;
+    if (nameExists(finalName)) {
+      let i = 1;
+      while (nameExists(`${baseName}_${i}`)) i += 1;
+      finalName = `${baseName}_${i}`;
+      toast({
+        title: "Name Adjusted",
+        description: `Wallet name already exists. Using "${finalName}" instead.`,
+      });
+    }
+
     try {
       // Set isInitialLoad to false to enable wallet loading
       setIsInitialLoad(false);
       
-      // Create new wallet
-      const newWallet = await gscBlockchainService.createWallet(walletName);
+      // Set creating wallet flag to prevent selection override
+      setIsCreatingWallet(true);
       
-      // Clear all existing wallets and set only the new one
-      setWallets([newWallet]);
-      setSelectedWallet(newWallet.name);
+      // Show loading toast
+      toast({
+        title: "Creating Wallet",
+        description: "Generating secure wallet with cryptographic keys...",
+      });
+      
+      // Create new wallet using professional blockchain service
+      const newWallet = await gscBlockchainService.createWallet(finalName);
+      
+      // Verify wallet was created properly
+      if (!newWallet || !newWallet.address || !newWallet.private_key) {
+        throw new Error("Wallet creation failed - invalid wallet data");
+      }
+      
+      // Get the correct balance for the newly created wallet address
+      const correctBalance = gscBlockchainService.getWalletBalance(newWallet.address);
+      
+      // Update new wallet with correct balance immediately
+      newWallet.balance = correctBalance;
+      
+      // Add new wallet to existing wallets (don't clear them)
+      const updatedWallets = dedupeWalletsByAddress([...wallets, newWallet]);
+      setWallets(updatedWallets);
+      
+      // Force select the new wallet immediately
+      setSelectedWallet(newWallet.address);
+      
+      // Professional success logging
+      console.log(`✅ Professional wallet created successfully:`);
+      console.log(`   Name: ${newWallet.name}`);
+      console.log(`   Address: ${newWallet.address}`);
+      console.log(`   Balance: ${correctBalance.toFixed(8)} GSC`);
+      console.log(`   Created: ${newWallet.created}`);
+      console.log(`   Encrypted: ${newWallet.encrypted}`);
       
       toast({
-        title: "Wallet Created",
-        description: `Successfully created wallet: ${walletName} with balance: ${newWallet.balance.toFixed(8)} GSC`,
+        title: "✅ Wallet Created Successfully",
+        description: `Professional wallet "${newWallet.name}" created with address ${newWallet.address}`,
       });
       
       setShowCreateWallet(false);
       setWalletName("");
       
-      // Auto-reload transaction history for the new wallet
+      // Force a re-render to ensure the new wallet is selected
       setTimeout(() => {
-        console.log('Auto-reloading transaction history for new wallet...');
-        loadTransactionHistory();
-      }, 500);
+        setSelectedWallet(newWallet.address);
+        loadTransactionHistory(); // Load history for new wallet
+        setIsCreatingWallet(false); // Clear the flag after everything is set
+        
+        toast({
+          title: "Wallet Ready",
+          description: `Your professional wallet "${newWallet.name}" is now ready to use`,
+        });
+      }, 100);
+      
     } catch (error) {
+      console.error("Professional wallet creation failed:", error);
+      setIsCreatingWallet(false);
+
+      const message = error instanceof Error ? error.message : String(error);
+      
       toast({
-        title: "Error",
-        description: `Failed to create wallet: ${error}`,
+        title: "❌ Wallet Creation Failed",
+        description: `Failed to create professional wallet: ${message}`,
         variant: "destructive",
       });
     }
@@ -578,9 +688,10 @@ const GSCFullWallet = () => {
         const blockchainBalance = gscBlockchainService.getWalletBalance(walletData.address);
         importedWallet.balance = blockchainBalance; // Use blockchain balance, not backup balance
         
-        // Clear all existing wallets and set only the imported one
-        setWallets([importedWallet]);
-        setSelectedWallet(importedWallet.name);
+        // Add imported wallet to existing wallets (don't clear them)
+        const updatedWallets = dedupeWalletsByAddress([...wallets, importedWallet]);
+        setWallets(updatedWallets);
+        setSelectedWallet(importedWallet.address);
         
         // Force reload transaction history for the imported wallet
         setTimeout(() => {
@@ -653,9 +764,10 @@ const GSCFullWallet = () => {
         const blockchainBalance = gscBlockchainService.getWalletBalance(walletData.address);
         importedWallet.balance = blockchainBalance; // Use blockchain balance, not backup balance
         
-        // Clear all existing wallets and set only the imported one
-        setWallets([importedWallet]);
-        setSelectedWallet(importedWallet.name);
+        // Add imported wallet to existing wallets (don't clear them)
+        const updatedWallets = dedupeWalletsByAddress([...wallets, importedWallet]);
+        setWallets(updatedWallets);
+        setSelectedWallet(importedWallet.address);
         
         // Force reload transaction history for the imported wallet
         setTimeout(() => {
@@ -720,10 +832,10 @@ const GSCFullWallet = () => {
       
       if (updatedWallet) {
         // Update local state
-        setWallets(prev => prev.map(w => 
+        setWallets(prev => dedupeWalletsByAddress(prev.map(w => 
           w.address === wallet.address ? { ...w, name: editWalletName.trim() } : w
-        ));
-        setSelectedWallet(editWalletName.trim());
+        )));
+        setSelectedWallet(wallet.address);
         
         toast({
           title: "Wallet Name Updated",
@@ -746,36 +858,33 @@ const GSCFullWallet = () => {
 
   const handleBackupWallet = () => {
     const wallet = getActiveWallet();
-    if (!wallet) return;
+    if (!wallet) {
+      toast({
+        title: "Error",
+        description: "No wallet selected for backup",
+        variant: "destructive",
+      });
+      return;
+    }
 
-    const walletBackup = {
-      name: wallet.name,
-      address: wallet.address,
-      private_key: wallet.private_key,
-      public_key: wallet.public_key,
-      balance: wallet.balance,
-      created: wallet.created,
-      encrypted: wallet.encrypted
-    };
-
-    const dataStr = JSON.stringify(walletBackup, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(dataBlob);
-    
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${wallet.name}_backup.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    toast({
-      title: "Backup Created",
-      description: `Wallet backup downloaded: ${wallet.name}_backup.json`,
-    });
-
-    setShowBackupWallet(false);
+    try {
+      // Use the blockchain service's professional backup method
+      gscBlockchainService.backupWallet(wallet);
+      
+      toast({
+        title: "Backup Created",
+        description: `Professional wallet backup created: ${wallet.name}`,
+      });
+      
+      setShowBackupWallet(false);
+    } catch (error) {
+      console.error("Backup failed:", error);
+      toast({
+        title: "Backup Failed",
+        description: `Failed to create backup: ${error}`,
+        variant: "destructive",
+      });
+    }
   };
 
   const blockchainStats = gscBlockchainService.getBlockchainStats();
@@ -788,11 +897,6 @@ const GSCFullWallet = () => {
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-white">GSC Wallet</h1>
             <p className="text-sm text-gray-400">Production-Grade Blockchain Wallet</p>
-            {activeUpload && (
-              <p className="text-xs text-blue-400 mt-1">
-                📁 Active File: {activeUpload.upload_name}
-              </p>
-            )}
           </div>
           
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
@@ -800,7 +904,7 @@ const GSCFullWallet = () => {
             {selectedWallet && (
               <div className="text-center sm:text-right">
                 <p className="text-sm text-gray-400">Active Wallet</p>
-                <p className="text-white font-medium truncate max-w-[200px]">{selectedWallet}</p>
+                <p className="text-white font-medium truncate max-w-[200px]">{getActiveWallet()?.name || ""}</p>
                 <p className="text-xs text-yellow-400">
                   Balance: {getActiveWallet()?.balance?.toFixed(8) || "0.00000000"} GSC
                 </p>
@@ -819,13 +923,13 @@ const GSCFullWallet = () => {
                 {Array.isArray(wallets) && wallets.length > 0 && selectedWallet && (
                   <>
                     <div className="px-2 py-1 text-xs text-gray-400 font-medium">Active Wallet</div>
-                    {wallets.filter(wallet => selectedWallet === wallet.name).map((wallet, index) => {
+                    {wallets.filter(wallet => selectedWallet === wallet.address).map((wallet) => {
                       if (!wallet || !wallet.name || !wallet.address) {
                         return null;
                       }
                       return (
                         <DropdownMenuItem 
-                          key={index}
+                          key={wallet.address}
                           className="text-white bg-gray-700 flex flex-col items-start py-3 cursor-default"
                         >
                           <div className="flex items-center justify-between w-full">
@@ -833,10 +937,10 @@ const GSCFullWallet = () => {
                             <Check className="w-4 h-4 text-green-400" />
                           </div>
                           <div className="text-xs text-gray-400 mt-1">
-                            {wallet.address.substring(0, 20)}...
-                          </div>
-                          <div className="text-xs text-yellow-400">
-                            {(wallet.balance || 0).toFixed(8)} GSC
+                            Balance: {wallet.balance?.toFixed(8) || "0.00000000"} GSC
+                            {wallet.isActive && (
+                              <span className="ml-2 text-xs text-green-400">● Active</span>
+                            )}
                           </div>
                         </DropdownMenuItem>
                       );
@@ -1452,7 +1556,7 @@ const GSCFullWallet = () => {
           </DialogHeader>
           <div className="space-y-4">
             <div className="text-gray-300">
-              Create a backup of your wallet "{selectedWallet}". This will download a JSON file containing your wallet data.
+              Create a backup of your wallet "{getActiveWallet()?.name || ""}". This will download a JSON file containing your wallet data.
             </div>
             <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded">
               <div className="text-yellow-400 text-sm font-medium">Important:</div>
@@ -1476,7 +1580,7 @@ const GSCFullWallet = () => {
           </DialogHeader>
           <div className="space-y-4">
             <div className="text-gray-300">
-              Private key for wallet "{selectedWallet}":
+              Private key for wallet "{getActiveWallet()?.name || ""}":
             </div>
             <div className="p-4 bg-gray-700 rounded font-mono text-sm break-all text-white">
               {getActiveWallet()?.private_key || "No private key available"}
@@ -1524,9 +1628,9 @@ const GSCFullWallet = () => {
             </div>
             <div className="flex gap-2">
               <Button 
-                onClick={() => {
+                onClick={async () => {
                   // Generate new wallet for paper storage
-                  const paperWallet = gscBlockchainService.createWallet(`Paper_${Date.now()}`);
+                  const paperWallet = await gscBlockchainService.createWallet(`Paper_${Date.now()}`);
                   
                   // Create printable content
                   const printContent = `
