@@ -19,7 +19,7 @@ const Navbar = () => {
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "Whitepaper", href: "/whitepaper" },
-    { label: "Partner/Validator", href: "/ambassador" },
+    { label: "Partner", href: "/ambassador" },
   ];
 
   return (

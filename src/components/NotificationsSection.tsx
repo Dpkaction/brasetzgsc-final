@@ -1,17 +1,8 @@
-import { Bell, TrendingUp, Shield, Users, Gift } from "lucide-react";
+import { Bell, TrendingUp, Shield, Users } from "lucide-react";
 
 const notifications = [
   {
     id: 1,
-    type: "reward",
-    title: "LinkedIn Reward Program",
-    message: "Get some reward by following on LinkedIn and DM your wallet address.",
-    icon: Gift,
-    color: "gold",
-    link: "https://www.linkedin.com/company/brasset0/"
-  },
-  {
-    id: 2,
     type: "update",
     title: "Mining Phase Now Live",
     message: "Distributed mining has officially launched. Start earning VAGS tokens today.",
@@ -19,7 +10,7 @@ const notifications = [
     color: "gold",
   },
   {
-    id: 3,
+    id: 2,
     type: "security",
     title: "Security Audit Complete",
     message: "Our smart contracts have been audited and verified by leading security firms.",
@@ -27,10 +18,10 @@ const notifications = [
     color: "success",
   },
   {
-    id: 4,
+    id: 3,
     type: "community",
     title: "10,000 Users Milestone",
-    message: "We've reached 10,000 interested users across 50+ countries worldwide.",
+    message: "We've reached 10,000 registered users across 50+ countries worldwide.",
     icon: Users,
     color: "silver",
   },
@@ -63,15 +54,8 @@ const NotificationsSection = () => {
           {notifications.map((notification, index) => (
             <div
               key={notification.id}
-              className={`glass-card p-6 flex items-start gap-4 transition-all duration-300 hover:border-gold/20 animate-fade-in-up ${
-                notification.link ? 'cursor-pointer hover:bg-gold/5' : ''
-              }`}
+              className="glass-card p-6 flex items-start gap-4 transition-all duration-300 hover:border-gold/20 animate-fade-in-up"
               style={{ animationDelay: `${index * 100}ms` }}
-              onClick={() => {
-                if (notification.link) {
-                  window.open(notification.link, '_blank', 'noopener,noreferrer');
-                }
-              }}
             >
               {/* Icon */}
               <div
@@ -97,11 +81,8 @@ const NotificationsSection = () => {
               {/* Content */}
               <div className="flex-1 min-w-0">
                 <div>
-                  <h3 className="font-semibold text-foreground mb-1 flex items-center gap-2">
+                  <h3 className="font-semibold text-foreground mb-1">
                     {notification.title}
-                    {notification.link && (
-                      <span className="text-xs text-gold/60">(Click to visit)</span>
-                    )}
                   </h3>
                   <p className="text-sm text-muted-foreground">
                     {notification.message}

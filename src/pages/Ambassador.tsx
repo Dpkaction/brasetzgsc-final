@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
-import { Globe, User, Mail, Phone, MapPin, Send, Loader2, Star, Users, Award, Link as LinkIcon } from "lucide-react";
+import { Globe, User, Mail, Phone, MapPin, Send, Loader2, Star, Users, Award, Link as LinkIcon, Wallet } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const Ambassador = () => {
@@ -19,10 +19,10 @@ const Ambassador = () => {
     phone: "",
     country: "",
     city: "",
+    walletAddress: "",
     socialMedia: "",
     socialMediaLink: "",
-    motivation: "",
-    interestedToBuyGSC: "",
+    reason: "",
   });
 
   const handleChange = (field: string, value: string) => {
@@ -83,7 +83,7 @@ const Ambassador = () => {
     e.preventDefault();
 
     // Validate required fields
-    if (!formData.fullName || !formData.username || !formData.email || !formData.country) {
+    if (!formData.fullName || !formData.username || !formData.email || !formData.country || !formData.walletAddress) {
       toast({
         title: "Missing Fields",
         description: "Please fill all required fields",
@@ -92,17 +92,50 @@ const Ambassador = () => {
       return;
     }
 
+    // Validate wallet address starts with GSC1
+    if (formData.walletAddress && !formData.walletAddress.startsWith('GSC1')) {
+      toast({
+        title: "Invalid Wallet Address",
+        description: "GSC wallet address must start with 'GSC1'",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      const botToken = "8235026634:AAE0tNMsvAODsst9h9WhAXAtdjSF2N13wOQ";
+      // Google Apps Script URL from environment
+      const GOOGLE_APPS_SCRIPT_URL = import.meta.env.VITE_GOOGLE_APPS_SCRIPT_URL || "https://script.google.com/macros/s/AKfycbwZVbbB8usFSYMdhfVT_gHLSzsXEmX69eee2EDQSD0WibenvcTpAGKaxanCTSf_wj1zkg/exec";
       
-      // First try with the username
-      let chatId = "@gscambassador_bot";
-      let success = false;
-      let responseData: any = null;
-      
-      const message = `🌟 New GSC Partner Application
+      // Prepare form data for Google Sheets
+      const formDataForSheets = new URLSearchParams();
+      formDataForSheets.append('fullName', formData.fullName);
+      formDataForSheets.append('username', formData.username);
+      formDataForSheets.append('email', formData.email);
+      formDataForSheets.append('phone', formData.phone || '');
+      formDataForSheets.append('country', formData.country);
+      formDataForSheets.append('city', formData.city || '');
+      formDataForSheets.append('walletAddress', formData.walletAddress || '');
+      formDataForSheets.append('socialMedia', formData.socialMedia || '');
+      formDataForSheets.append('socialMediaLink', formData.socialMediaLink || '');
+      formDataForSheets.append('reason', formData.reason || '');
+
+      // Submit to Google Sheets
+      const response = await fetch(GOOGLE_APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: formDataForSheets.toString()
+      });
+
+      const result = await response.json();
+
+      if (result.status === 'success') {
+        // Also send to Telegram for immediate notification
+        const botToken = "8235026634:AAE0tNMsvAODsst9h9WhAXAtdjSF2N13wOQ";
+        const message = `🌟 New GSC Partner Application
 
 👤 Full Name: ${formData.fullName}
 🏷️ Username: ${formData.username}
@@ -110,72 +143,35 @@ const Ambassador = () => {
 📱 Phone: ${formData.phone || "Not provided"}
 🌍 Country: ${formData.country}
 🏙️ City: ${formData.city || "Not provided"}
-📱 Social Media: ${formData.socialMedia || "Not provided"}
+� Wallet Address: ${formData.walletAddress}
+� Social Media: ${formData.socialMedia || "Not provided"}
 🔗 Social Media Link: ${formData.socialMediaLink || "Not provided"}
-💰 Interested to buy GSC Coin: ${formData.interestedToBuyGSC || "Not provided"}
 
-💭 Motivation:
-${formData.motivation || "Not provided"}
+💭 Why do you want to be a GSC Partner?:
+${formData.reason || "Not provided"}
 
-📅 Submitted: ${new Date().toLocaleString()}`;
-      
-      // Try with username first
-      try {
-        const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: message
-          })
-        });
+📅 Submitted: ${new Date().toLocaleString()}
+📋 Application ID: ${result.applicationId || 'N/A'}`;
         
-        responseData = await response.json();
-        if (response.ok && responseData.ok) {
-          success = true;
-          console.log("✅ Successfully sent with username:", chatId);
+        // Send to Telegram
+        try {
+          await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              chat_id: "@gscambassador_bot",
+              text: message
+            })
+          });
+        } catch (telegramError) {
+          console.log("Telegram notification failed:", telegramError);
         }
-      } catch (error) {
-        console.log("❌ Failed with username:", error);
-      }
-      
-      // If username fails, try to discover the correct chat ID
-      if (!success) {
-        console.log("🔄 Username failed, trying to discover correct chat ID...");
-        
-        const discoveredChatId = await discoverChatId(botToken);
-        if (discoveredChatId) {
-          chatId = discoveredChatId;
-          
-          try {
-            const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                chat_id: chatId,
-                text: message
-              })
-            });
-            
-            responseData = await response.json();
-            if (response.ok && responseData.ok) {
-              success = true;
-              console.log("✅ Successfully sent with discovered chat ID:", chatId);
-            }
-          } catch (error) {
-            console.log("❌ Failed with discovered chat ID:", error);
-          }
-        }
-      }
-      
-      if (success) {
+
         toast({
-          title: "Application Submitted!",
-          description: "Your application has been successfully sent to GSC Partner network.",
+          title: "Application Submitted Successfully! 🎉",
+          description: `Your application has been saved to our database. Application ID: ${result.applicationId || 'N/A'}`,
         });
 
         // Reset form
@@ -186,16 +182,15 @@ ${formData.motivation || "Not provided"}
           phone: "",
           country: "",
           city: "",
+          walletAddress: "",
           socialMedia: "",
           socialMediaLink: "",
-          motivation: "",
-          interestedToBuyGSC: "",
+          reason: "",
         });
       } else {
-        console.log("❌ Telegram send failed:", responseData?.description || "Unknown error");
         toast({
-          title: "Bot Configuration Issue",
-          description: `Failed to send to GSC Partner bot. Please try again later.`,
+          title: "Submission Failed",
+          description: result.message || "Failed to submit application. Please try again.",
           variant: "destructive",
         });
       }
@@ -203,7 +198,7 @@ ${formData.motivation || "Not provided"}
       console.error("Submission error:", error);
       toast({
         title: "Submission Failed",
-        description: "Failed to broadcast to network. Please check your connection and try again.",
+        description: "Network error. Please check your connection and try again.",
         variant: "destructive",
       });
     } finally {
@@ -293,7 +288,7 @@ ${formData.motivation || "Not provided"}
           <div className="max-w-2xl mx-auto">
             <div className="text-center mb-10">
               <h2 className="font-display text-2xl md:text-3xl font-bold mb-3">
-                Apply to be a <span className="text-gradient-gold">Partner/Validator</span>
+                Apply to be a <span className="text-gradient-gold">Partner</span>
               </h2>
               <p className="text-muted-foreground">
                 Fill out the form below and we'll get back to you
@@ -398,6 +393,23 @@ ${formData.motivation || "Not provided"}
                   />
                 </div>
 
+                {/* GSC Wallet Address */}
+                <div className="space-y-2">
+                  <Label htmlFor="walletAddress" className="flex items-center gap-2">
+                    <Wallet className="w-4 h-4 text-gold" />
+                    GSC Wallet Address *
+                  </Label>
+                  <Input
+                    id="walletAddress"
+                    placeholder="GSC1..."
+                    value={formData.walletAddress}
+                    onChange={(e) => handleChange("walletAddress", e.target.value)}
+                    className="bg-input border-border focus:border-gold font-mono text-sm"
+                    required
+                  />
+                  <p className="text-xs text-muted-foreground">GSC wallet address must start with "GSC1" prefix</p>
+                </div>
+
                 {/* Social Media */}
                 <div className="space-y-2">
                   <Label htmlFor="socialMedia" className="flex items-center gap-2">
@@ -446,27 +458,11 @@ ${formData.motivation || "Not provided"}
                   Why do you want to be a GSC Partner?
                 </Label>
                 <Textarea
-                  id="motivation"
+                  id="reason"
                   placeholder="Tell us about yourself and why you're passionate about GSC..."
-                  value={formData.motivation}
-                  onChange={(e) => handleChange("motivation", e.target.value)}
+                  value={formData.reason}
+                  onChange={(e) => handleChange("reason", e.target.value)}
                   className="bg-input border-border focus:border-gold min-h-[120px]"
-                />
-              </div>
-
-              {/* Interested to Buy GSC Coin */}
-              <div className="space-y-2">
-                <Label htmlFor="interestedToBuyGSC" className="flex items-center gap-2">
-                  <Award className="w-4 h-4 text-gold" />
-                  If you interested to buy GSC Coin, enter your address
-                </Label>
-                <Input
-                  id="interestedToBuyGSC"
-                  type="text"
-                  placeholder="Enter your wallet address (optional)"
-                  value={formData.interestedToBuyGSC}
-                  onChange={(e) => handleChange("interestedToBuyGSC", e.target.value)}
-                  className="bg-input border-border focus:border-gold"
                 />
               </div>
 

@@ -38,6 +38,7 @@ const GSCFullWallet = () => {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [isCreatingWallet, setIsCreatingWallet] = useState(false);
   const [showCreateWallet, setShowCreateWallet] = useState(false);
+  const [activeTab, setActiveTab] = useState("overview");
   const [showBackupWallet, setShowBackupWallet] = useState(false);
   const [showRestoreWallet, setShowRestoreWallet] = useState(false);
   const [showPaperWallet, setShowPaperWallet] = useState(false);
@@ -890,16 +891,16 @@ const GSCFullWallet = () => {
   const blockchainStats = gscBlockchainService.getBlockchainStats();
 
   return (
-    <div className="w-full max-w-7xl mx-auto p-3 sm:p-4 lg:p-6 space-y-4 sm:space-y-6">
+    <div className="w-full max-w-7xl mx-auto p-2 sm:p-4 lg:p-6 space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg p-4 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-4 sm:p-6 shadow-lg shadow-black/20 ring-1 ring-white/5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-white">GSC Wallet</h1>
             <p className="text-sm text-gray-400">Production-Grade Blockchain Wallet</p>
           </div>
           
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-4">
             {/* Active Wallet Display */}
             {selectedWallet && (
               <div className="text-center sm:text-right">
@@ -918,11 +919,11 @@ const GSCFullWallet = () => {
                   <ChevronDown className="w-4 h-4 ml-2" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-gray-800 border-gray-700 w-64">
+              <DropdownMenuContent className="bg-gray-800/95 backdrop-blur-sm border-gray-700/60 w-72 rounded-xl shadow-lg shadow-black/20 ring-1 ring-white/5 p-2">
                 {/* Current Active Wallet Only */}
                 {Array.isArray(wallets) && wallets.length > 0 && selectedWallet && (
                   <>
-                    <div className="px-2 py-1 text-xs text-gray-400 font-medium">Active Wallet</div>
+                    <div className="px-3 py-2 text-xs text-gray-400 font-medium uppercase tracking-wider">Active Wallet</div>
                     {wallets.filter(wallet => selectedWallet === wallet.address).map((wallet) => {
                       if (!wallet || !wallet.name || !wallet.address) {
                         return null;
@@ -930,13 +931,13 @@ const GSCFullWallet = () => {
                       return (
                         <DropdownMenuItem 
                           key={wallet.address}
-                          className="text-white bg-gray-700 flex flex-col items-start py-3 cursor-default"
+                          className="text-white bg-gray-700/50 flex flex-col items-start py-4 px-3 cursor-default rounded-lg mb-2 border border-gray-600/30"
                         >
                           <div className="flex items-center justify-between w-full">
-                            <span className="font-medium">{wallet.name}</span>
+                            <span className="font-medium text-sm">{wallet.name}</span>
                             <Check className="w-4 h-4 text-green-400" />
                           </div>
-                          <div className="text-xs text-gray-400 mt-1">
+                          <div className="text-xs text-gray-400 mt-2 leading-relaxed">
                             Balance: {wallet.balance?.toFixed(8) || "0.00000000"} GSC
                             {wallet.isActive && (
                               <span className="ml-2 text-xs text-green-400">● Active</span>
@@ -945,23 +946,23 @@ const GSCFullWallet = () => {
                         </DropdownMenuItem>
                       );
                     })}
-                    <DropdownMenuSeparator className="bg-gray-600" />
+                    <DropdownMenuSeparator className="bg-gray-600/50 my-2" />
                   </>
                 )}
                 
                 {/* Wallet Actions */}
-                <div className="px-2 py-1 text-xs text-gray-400 font-medium">Wallet Actions</div>
-                <DropdownMenuItem onClick={() => setShowCreateWallet(true)} className="text-white hover:bg-gray-700">
-                  <Plus className="w-4 h-4 mr-2" />
+                <div className="px-3 py-2 text-xs text-gray-400 font-medium uppercase tracking-wider">Wallet Actions</div>
+                <DropdownMenuItem onClick={() => setShowCreateWallet(true)} className="text-white hover:bg-gray-700/50 py-3 px-3 rounded-lg mb-1">
+                  <Plus className="w-4 h-4 mr-3" />
                   Create New Wallet
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setShowRestoreWallet(true)} className="text-white hover:bg-gray-700">
-                  <Upload className="w-4 h-4 mr-2" />
+                <DropdownMenuItem onClick={() => setShowRestoreWallet(true)} className="text-white hover:bg-gray-700/50 py-3 px-3 rounded-lg mb-1">
+                  <Upload className="w-4 h-4 mr-3" />
                   Import/Restore Wallet
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-gray-600" />
-                <DropdownMenuItem onClick={() => setShowBackupWallet(true)} className="text-white hover:bg-gray-700" disabled={!selectedWallet}>
-                  <Download className="w-4 h-4 mr-2" />
+                <DropdownMenuSeparator className="bg-gray-600/50 my-2" />
+                <DropdownMenuItem onClick={() => setShowBackupWallet(true)} className="text-white hover:bg-gray-700/50 py-3 px-3 rounded-lg mb-1" disabled={!selectedWallet}>
+                  <Download className="w-4 h-4 mr-3" />
                   Backup Wallet
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => {
@@ -971,24 +972,24 @@ const GSCFullWallet = () => {
                   if (currentWallet) {
                     setEditWalletName(currentWallet.name);
                   }
-                }} className="text-white hover:bg-gray-700" disabled={!selectedWallet}>
-                  <Edit className="w-4 h-4 mr-2" />
+                }} className="text-white hover:bg-gray-700/50 py-3 px-3 rounded-lg mb-1" disabled={!selectedWallet}>
+                  <Edit className="w-4 h-4 mr-3" />
                   Edit Wallet Name
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setShowPrivateKey(true)} className="text-white hover:bg-gray-700" disabled={!selectedWallet}>
-                  <Key className="w-4 h-4 mr-2" />
+                <DropdownMenuItem onClick={() => setShowPrivateKey(true)} className="text-white hover:bg-gray-700/50 py-3 px-3 rounded-lg mb-1" disabled={!selectedWallet}>
+                  <Key className="w-4 h-4 mr-3" />
                   Check Private Key
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setShowPaperWallet(true)} className="text-white hover:bg-gray-700">
-                  <FileText className="w-4 h-4 mr-2" />
+                <DropdownMenuItem onClick={() => setShowPaperWallet(true)} className="text-white hover:bg-gray-700/50 py-3 px-3 rounded-lg mb-1">
+                  <FileText className="w-4 h-4 mr-3" />
                   Generate Paper Wallet
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-gray-600" />
+                <DropdownMenuSeparator className="bg-gray-600/50 my-2" />
                 <DropdownMenuItem onClick={() => {
                   console.log("Force refreshing transaction history...");
                   loadTransactionHistory();
-                }} className="text-purple-400 hover:bg-gray-700">
-                  <RefreshCw className="w-4 h-4 mr-2" />
+                }} className="text-purple-400 hover:bg-gray-700/50 py-3 px-3 rounded-lg">
+                  <RefreshCw className="w-4 h-4 mr-3" />
                   Refresh Transaction History
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -1006,58 +1007,321 @@ const GSCFullWallet = () => {
 
       {/* Main Content */}
       {Array.isArray(wallets) && wallets.length > 0 && selectedWallet && getActiveWallet() ? (
-        <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="bg-gray-800/50 border-gray-700 w-full overflow-x-auto scrollbar-hide">
-            <div className="flex min-w-max gap-1 p-1">
-              <TabsTrigger value="overview" className="data-[state=active]:bg-gray-600 text-xs sm:text-sm px-3 py-2 whitespace-nowrap">Overview</TabsTrigger>
-              <TabsTrigger value="send" className="data-[state=active]:bg-gray-600 text-xs sm:text-sm px-3 py-2 whitespace-nowrap">Send</TabsTrigger>
-              <TabsTrigger value="receive" className="data-[state=active]:bg-gray-600 text-xs sm:text-sm px-3 py-2 whitespace-nowrap">Receive</TabsTrigger>
-              <TabsTrigger value="statistics" className="data-[state=active]:bg-gray-600 text-xs sm:text-sm px-3 py-2 whitespace-nowrap">Statistics</TabsTrigger>
-              <TabsTrigger value="blockchain" className="data-[state=active]:bg-gray-600 text-xs sm:text-sm px-3 py-2 whitespace-nowrap">Blockchain</TabsTrigger>
-              <TabsTrigger value="explorer" className="data-[state=active]:bg-gray-600 text-xs sm:text-sm px-3 py-2 whitespace-nowrap">TX Explorer</TabsTrigger>
-              <TabsTrigger value="bc-explorer" className="data-[state=active]:bg-gray-600 text-yellow-400 text-xs sm:text-sm px-3 py-2 whitespace-nowrap">BC Explorer</TabsTrigger>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="w-full bg-gradient-to-r from-gray-900/90 via-gray-800/80 to-gray-900/90 backdrop-blur-2xl border-0 rounded-3xl p-3 sm:static sm:top-auto sm:z-auto sticky top-2 z-30 shadow-2xl shadow-black/40">
+            <div className="space-y-3">
+              {/* Mobile row 1: Overview / Send / Receive */}
+              <div className="grid grid-cols-3 gap-3 sm:hidden">
+                <TabsTrigger
+                  value="overview"
+                  className="h-12 w-full justify-center rounded-2xl px-3 text-[11px] font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-blue-400"></span>
+                    Overview
+                  </span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="send"
+                  className="h-12 w-full justify-center rounded-2xl px-3 text-[11px] font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-purple-400"></span>
+                    Send
+                  </span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="receive"
+                  className="h-12 w-full justify-center rounded-2xl px-3 text-[11px] font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-green-400"></span>
+                    Receive
+                  </span>
+                </TabsTrigger>
+              </div>
+
+              {/* Mobile row 2: remaining tabs (scroll) */}
+              <div className="sm:hidden overflow-x-auto scrollbar-hide -mx-3 px-3">
+                <div className="flex min-w-max items-center gap-3 pb-1">
+                  <TabsTrigger
+                    value="statistics"
+                    className="h-12 rounded-2xl px-4 text-[11px] font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-orange-400"></span>
+                      Statistics
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="blockchain"
+                    className="h-12 rounded-2xl px-4 text-[11px] font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
+                      Blockchain
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="explorer"
+                    className="h-12 rounded-2xl px-4 text-[11px] font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-pink-400"></span>
+                      TX Explorer
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="bc-explorer"
+                    className="h-12 rounded-2xl px-4 text-[11px] font-bold whitespace-nowrap text-yellow-300 bg-gradient-to-r from-yellow-600/40 to-orange-600/40 data-[state=active]:from-gradient-to-r data-[state=active]:from-yellow-500/80 data-[state=active]:to-orange-500/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-yellow-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-yellow-400"></span>
+                      BC Explorer
+                    </span>
+                  </TabsTrigger>
+                </div>
+              </div>
+
+              {/* Desktop/tablet: single-row scroll */}
+              <div className="hidden sm:block overflow-x-auto scrollbar-hide -mx-3 px-3">
+                <div className="flex min-w-max items-center gap-3 pb-1">
+                  <TabsTrigger
+                    value="overview"
+                    className="h-12 rounded-2xl px-4 text-sm font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-blue-400"></span>
+                      Overview
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="send"
+                    className="h-12 rounded-2xl px-4 text-sm font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-purple-400"></span>
+                      Send
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="receive"
+                    className="h-12 rounded-2xl px-4 text-sm font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-green-400"></span>
+                      Receive
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="statistics"
+                    className="h-12 rounded-2xl px-4 text-sm font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-orange-400"></span>
+                      Statistics
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="blockchain"
+                    className="h-12 rounded-2xl px-4 text-sm font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
+                      Blockchain
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="explorer"
+                    className="h-12 rounded-2xl px-4 text-sm font-bold whitespace-nowrap text-gray-300 bg-gradient-to-r from-gray-700/60 to-gray-800/60 data-[state=active]:from-gradient-to-r data-[state=active]:from-blue-600/80 data-[state=active]:to-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-pink-400"></span>
+                      TX Explorer
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="bc-explorer"
+                    className="h-12 rounded-2xl px-4 text-sm font-bold whitespace-nowrap text-yellow-300 bg-gradient-to-r from-yellow-600/40 to-orange-600/40 data-[state=active]:from-gradient-to-r data-[state=active]:from-yellow-500/80 data-[state=active]:to-orange-500/80 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-yellow-500/30 transition-all duration-300 transform data-[state=active]:scale-105"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-yellow-400"></span>
+                      BC Explorer
+                    </span>
+                  </TabsTrigger>
+                </div>
+              </div>
             </div>
           </TabsList>
 
           {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-4 sm:space-y-6 mt-6">
+          <TabsContent value="overview" className="space-y-4 sm:space-y-6 mt-4 sm:mt-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-              <Card className="bg-gray-800/50 border-gray-700">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-white text-lg">Available Balance</CardTitle>
+              <Card className="bg-gradient-to-br from-gray-800/80 to-gray-900/80 backdrop-blur-xl border-0 rounded-3xl shadow-2xl shadow-black/30 ring-2 ring-blue-500/20">
+                <CardHeader className="pb-4 px-6 pt-6">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-white text-lg sm:text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Available Balance</CardTitle>
+                    <div className="p-2 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-xl border border-green-500/30">
+                      <span className="text-green-400 text-xs font-semibold">WALLET</span>
+                    </div>
+                  </div>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-2xl sm:text-3xl font-bold text-green-400">
-                    {getActiveWallet()?.balance.toFixed(8)} GSC
+                <CardContent className="px-6 pb-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="text-3xl sm:text-4xl font-black text-white">
+                      <span className="bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent font-bold">
+                        {getActiveWallet()?.balance.toFixed(8)}
+                      </span>
+                      <span className="text-gray-400 text-lg sm:text-xl ml-2">GSC</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                      <span className="text-green-400 text-sm font-medium">Active</span>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="bg-gray-800/50 border-gray-700">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-white text-lg">Send GSC Coins</CardTitle>
+              <Card className="bg-gradient-to-br from-gray-800/80 to-gray-900/80 backdrop-blur-xl border-0 rounded-3xl shadow-2xl shadow-black/30 ring-2 ring-purple-500/20">
+                <CardHeader className="pb-4 px-6 pt-6">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-white text-lg sm:text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">Send GSC Coins</CardTitle>
+                    <div className="p-2 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl border border-blue-500/30">
+                      <Send className="w-4 h-4 text-blue-400" />
+                    </div>
+                  </div>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-5 px-6 pb-6">
                   <div>
-                    <Label className="text-gray-300 text-sm">Recipient Address:</Label>
+                    <Label className="text-gray-300 text-sm font-semibold mb-2 block">Recipient Address</Label>
                     <Input
                       value={sendAddress}
                       onChange={(e) => setSendAddress(e.target.value)}
                       placeholder="GSC1..."
-                      className="bg-gray-700 border-gray-600 text-white mt-1"
+                      className="bg-gray-700/50 border-gray-600/50 text-white h-12 rounded-2xl text-base focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
                     />
                   </div>
                   <div>
-                    <Label className="text-gray-300 text-sm">Amount:</Label>
+                    <Label className="text-gray-300 text-sm font-semibold mb-2 block">Amount</Label>
                     <Input
                       type="number"
                       value={sendAmount}
                       onChange={(e) => setSendAmount(e.target.value)}
                       placeholder="1.0"
-                      className="bg-gray-700 border-gray-600 text-white mt-1"
+                      className="bg-gray-700/50 border-gray-600/50 text-white h-12 rounded-2xl text-base focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
                     />
                   </div>
-                  <Button onClick={handleSendTransaction} disabled={isSending} className="w-full bg-blue-600 hover:bg-blue-700">
+                  <Button onClick={handleSendTransaction} disabled={isSending} className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-2xl h-12 text-base font-bold shadow-lg shadow-blue-500/25 transition-all duration-200 transform hover:scale-[1.02]">
+                    {isSending ? (
+                      <>
+                        <div className="w-5 h-5 mr-3 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-5 h-5 mr-3" />
+                        Send Transaction
+                      </>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Transaction History */}
+            <Card className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/60 rounded-2xl shadow-lg shadow-black/10 ring-1 ring-white/5">
+              <CardHeader className="pb-4 px-4 sm:px-6 pt-6">
+                <CardTitle className="text-white text-lg sm:text-xl font-semibold">Recent Transactions</CardTitle>
+              </CardHeader>
+              <CardContent className="px-4 sm:px-6 pb-6">
+                <ScrollArea className="h-[250px] sm:h-[300px]">
+                  {Array.isArray(transactionHistory) && transactionHistory.length > 0 ? (
+                    <div className="space-y-3">
+                      {transactionHistory.slice(0, 10).map((historyItem, index) => {
+                        // Safety check to ensure historyItem and transaction exist
+                        if (!historyItem || !historyItem.transaction || !historyItem.transaction.tx_id) {
+                          console.warn("Invalid history item at index", index, historyItem);
+                          return null;
+                        }
+                        
+                        return (
+                          <div 
+                            key={historyItem.transaction.tx_id || index} 
+                            className="flex justify-between items-center p-4 bg-gray-700/50 rounded-xl cursor-pointer hover:bg-gray-700/70 transition-all duration-200 border border-gray-600/30 hover:border-gray-600/50"
+                            onClick={() => handleTransactionClick(historyItem)}
+                          >
+                            <div className="flex-1 min-w-0">
+                              <div className="text-white font-medium mb-2 text-sm sm:text-base">
+                                {historyItem.type === 'sent' ? 'Sent' : 'Received'}
+                              </div>
+                              <div className="font-mono text-blue-400 text-xs sm:text-sm break-all leading-relaxed">
+                                {historyItem.transaction.tx_id}
+                              </div>
+                              <div className="text-gray-500 text-xs mt-2">
+                                Click to view full details
+                              </div>
+                            </div>
+                            <div className="text-right ml-4 shrink-0">
+                              <div className={`font-medium text-sm sm:text-base ${historyItem.type === 'sent' ? 'text-red-400' : 'text-green-400'}`}>
+                                {historyItem.amount > 0 ? '+' : ''}{(historyItem.amount || 0).toFixed(8)} GSC
+                              </div>
+                              <div className="text-gray-400 text-xs sm:text-sm mt-1">
+                                {new Date((historyItem.timestamp || Date.now() / 1000) * 1000).toLocaleDateString()}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      }).filter(item => item !== null)}
+                    </div>
+                  ) : (
+                    <div className="text-center text-gray-400 py-12">
+                      <div className="text-sm sm:text-base">No transactions found</div>
+                    </div>
+                  )}
+                </ScrollArea>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Send Tab */}
+            <TabsContent value="send" className="space-y-4 sm:space-y-6">
+              <Card className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/60 rounded-2xl shadow-lg shadow-black/10 ring-1 ring-white/5">
+                <CardHeader className="pb-4 px-4 sm:px-6 pt-6">
+                  <CardTitle className="text-white text-lg sm:text-xl font-semibold">Send GSC Coins</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-5 px-4 sm:px-6 pb-6">
+                  <div>
+                    <Label className="text-gray-300 text-sm font-medium mb-2 block">Pay To:</Label>
+                    <Input
+                      value={sendAddress}
+                      onChange={(e) => setSendAddress(e.target.value)}
+                      placeholder="GSC1..."
+                      className="bg-gray-700/70 border-gray-600/60 text-white rounded-xl h-11 text-sm sm:text-base"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-gray-300 text-sm font-medium mb-2 block">Amount:</Label>
+                    <Input
+                      type="number"
+                      value={sendAmount}
+                      onChange={(e) => setSendAmount(e.target.value)}
+                      placeholder="0.00000000"
+                      className="bg-gray-700/70 border-gray-600/60 text-white rounded-xl h-11 text-sm sm:text-base"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-gray-300 text-sm font-medium mb-2 block">Fee (Minimum 0.1 GSC):</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      min="0.1"
+                      value={sendFee}
+                      onChange={(e) => setSendFee(e.target.value)}
+                      className="bg-gray-700/70 border-gray-600/60 text-white rounded-xl h-11 text-sm sm:text-base"
+                      placeholder="0.1"
+                    />
+                  </div>
+                  <Button onClick={handleSendTransaction} disabled={isSending} className="w-full bg-blue-600 hover:bg-blue-700 rounded-xl h-11 text-sm sm:text-base font-medium">
                     {isSending ? (
                       <>
                         <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
@@ -1072,134 +1336,24 @@ const GSCFullWallet = () => {
                   </Button>
                 </CardContent>
               </Card>
-            </div>
-
-            {/* Transaction History */}
-            <Card className="bg-gray-800/50 border-gray-700">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-white text-lg">Recent Transactions</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ScrollArea className="h-[250px] sm:h-[300px]">
-                  {Array.isArray(transactionHistory) && transactionHistory.length > 0 ? (
-                    <div className="space-y-2">
-                      {transactionHistory.slice(0, 10).map((historyItem, index) => {
-                        // Safety check to ensure historyItem and transaction exist
-                        if (!historyItem || !historyItem.transaction || !historyItem.transaction.tx_id) {
-                          console.warn("Invalid history item at index", index, historyItem);
-                          return null;
-                        }
-                        
-                        return (
-                          <div 
-                            key={historyItem.transaction.tx_id || index} 
-                            className="flex justify-between items-center p-3 bg-gray-700 rounded cursor-pointer hover:bg-gray-600 transition-colors"
-                            onClick={() => handleTransactionClick(historyItem)}
-                          >
-                            <div className="flex-1">
-                              <div className="text-white font-medium mb-1">
-                                {historyItem.type === 'sent' ? 'Sent' : 'Received'}
-                              </div>
-                              <div className="font-mono text-blue-400 text-sm break-all">
-                                {historyItem.transaction.tx_id}
-                              </div>
-                              <div className="text-gray-500 text-xs mt-1">
-                                Click to view full details
-                              </div>
-                            </div>
-                            <div className="text-right ml-4">
-                              <div className={`font-medium ${historyItem.type === 'sent' ? 'text-red-400' : 'text-green-400'}`}>
-                                {historyItem.amount > 0 ? '+' : ''}{(historyItem.amount || 0).toFixed(8)} GSC
-                              </div>
-                              <div className="text-gray-400 text-sm">
-                                {new Date((historyItem.timestamp || Date.now() / 1000) * 1000).toLocaleDateString()}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      }).filter(item => item !== null)}
-                    </div>
-                  ) : (
-                    <div className="text-center text-gray-400 py-8">
-                      No transactions found
-                    </div>
-                  )}
-                </ScrollArea>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* Send Tab */}
-            <TabsContent value="send" className="space-y-6">
-              <Card className="bg-gray-800 border-gray-700">
-                <CardHeader>
-                  <CardTitle className="text-white">Send GSC Coins</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <Label className="text-gray-300">Pay To:</Label>
-                    <Input
-                      value={sendAddress}
-                      onChange={(e) => setSendAddress(e.target.value)}
-                      placeholder="GSC1..."
-                      className="bg-gray-700 border-gray-600 text-white"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-gray-300">Amount:</Label>
-                    <Input
-                      type="number"
-                      value={sendAmount}
-                      onChange={(e) => setSendAmount(e.target.value)}
-                      placeholder="0.00000000"
-                      className="bg-gray-700 border-gray-600 text-white"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-gray-300">Fee (Minimum 0.1 GSC):</Label>
-                    <Input
-                      type="number"
-                      step="0.1"
-                      min="0.1"
-                      value={sendFee}
-                      onChange={(e) => setSendFee(e.target.value)}
-                      className="bg-gray-700 border-gray-600 text-white"
-                      placeholder="0.1"
-                    />
-                  </div>
-                  <Button onClick={handleSendTransaction} disabled={isSending} className="w-full">
-                    {isSending ? (
-                      <>
-                        <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4 mr-2" />
-                        Send
-                      </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
             </TabsContent>
 
             {/* Receive Tab */}
             <TabsContent value="receive" className="space-y-4 sm:space-y-6">
-              <Card className="bg-gray-800 border-gray-700">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-white text-lg">Your Address</CardTitle>
+              <Card className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/60 rounded-2xl shadow-lg shadow-black/10 ring-1 ring-white/5">
+                <CardHeader className="pb-4 px-4 sm:px-6 pt-6">
+                  <CardTitle className="text-white text-lg sm:text-xl font-semibold">Your Address</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="p-3 sm:p-4 bg-gray-700 rounded-lg">
+                <CardContent className="space-y-5 px-4 sm:px-6 pb-6">
+                  <div className="p-4 sm:p-5 bg-gray-700/50 rounded-xl border border-gray-600/30">
                     <div className="font-mono text-xs sm:text-sm break-all text-white leading-relaxed">
                       {getActiveWallet()?.address}
                     </div>
                   </div>
-                  <div className="text-xs sm:text-sm text-gray-300">
+                  <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
                     Follow on linkedin and messege your receiving addresss and get 1 gsc.
                   </div>
-                  <Button onClick={copyAddress} className="w-full py-2 sm:py-3">
+                  <Button onClick={copyAddress} className="w-full bg-blue-600 hover:bg-blue-700 rounded-xl h-11 text-sm sm:text-base font-medium">
                     <Copy className="w-4 h-4 mr-2" />
                     Copy Address
                   </Button>
@@ -1208,24 +1362,29 @@ const GSCFullWallet = () => {
             </TabsContent>
 
             {/* Statistics Tab */}
-            <TabsContent value="statistics" className="space-y-6">
-              <div className="grid grid-cols-2 gap-6">
-                <Card className="bg-gray-800 border-gray-700">
-                  <CardHeader>
-                    <CardTitle className="text-white">Network Statistics</CardTitle>
+            <TabsContent value="statistics" className="space-y-4 sm:space-y-6">
+              <div className="grid grid-cols-1 gap-4 sm:gap-6">
+                <Card className="bg-gradient-to-br from-gray-800/80 to-gray-900/80 backdrop-blur-xl border-0 rounded-3xl shadow-2xl shadow-black/30 ring-2 ring-orange-500/20">
+                  <CardHeader className="pb-4 px-6 pt-6">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-white text-lg sm:text-xl font-bold bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">Network Statistics</CardTitle>
+                      <div className="p-2 bg-gradient-to-r from-orange-500/20 to-red-500/20 rounded-xl border border-orange-500/30">
+                        <span className="text-orange-400 text-xs font-semibold">STATS</span>
+                      </div>
+                    </div>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex justify-between">
-                      <span className="text-gray-300">Total Blocks:</span>
-                      <span className="text-white">{blockchainStats.totalBlocks}</span>
+                  <CardContent className="space-y-4 px-6 pb-6">
+                    <div className="flex justify-between items-center p-4 bg-gray-700/30 rounded-2xl">
+                      <span className="text-gray-300 text-sm sm:text-base font-medium">Total Blocks:</span>
+                      <span className="text-white font-bold text-sm sm:text-base">{blockchainStats.totalBlocks}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-300">Total Supply:</span>
-                      <span className="text-white">{blockchainStats.totalSupply.toLocaleString()} GSC</span>
+                    <div className="flex justify-between items-center p-4 bg-gray-700/30 rounded-2xl">
+                      <span className="text-gray-300 text-sm sm:text-base font-medium">Total Supply:</span>
+                      <span className="text-white font-bold text-sm sm:text-base text-right">{blockchainStats.totalSupply.toLocaleString()} GSC</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-300">Network Status:</span>
-                      <Badge className="bg-green-600">Online</Badge>
+                    <div className="flex justify-between items-center p-4 bg-gray-700/30 rounded-2xl">
+                      <span className="text-gray-300 text-sm sm:text-base font-medium">Network Status:</span>
+                      <Badge className="bg-gradient-to-r from-green-600 to-emerald-600 text-xs sm:text-sm px-4 py-2 rounded-full font-bold shadow-lg shadow-green-500/30">Online</Badge>
                     </div>
                   </CardContent>
                 </Card>
@@ -1233,68 +1392,75 @@ const GSCFullWallet = () => {
             </TabsContent>
 
             {/* Blockchain Tab */}
-            <TabsContent value="blockchain" className="space-y-6">
-              <Card className="bg-gray-800 border-gray-700">
-                <CardHeader>
-                  <CardTitle className="text-white">Imported Blockchain Information</CardTitle>
+            <TabsContent value="blockchain" className="space-y-4 sm:space-y-6">
+              <Card className="bg-gradient-to-br from-gray-800/80 to-gray-900/80 backdrop-blur-xl border-0 rounded-3xl shadow-2xl shadow-black/30 ring-2 ring-cyan-500/20">
+                <CardHeader className="pb-4 px-6 pt-6">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-white text-lg sm:text-xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">Imported Blockchain Information</CardTitle>
+                    <div className="p-2 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-xl border border-cyan-500/30">
+                      <span className="text-cyan-400 text-xs font-semibold">CHAIN</span>
+                    </div>
+                  </div>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex justify-between">
-                    <span className="text-gray-300">Chain Length:</span>
-                    <span className="text-white">{blockchainStats.totalBlocks}</span>
+                <CardContent className="space-y-4 px-6 pb-6">
+                  <div className="flex justify-between items-center p-4 bg-gray-700/30 rounded-2xl">
+                    <span className="text-gray-300 text-sm sm:text-base font-medium">Chain Length:</span>
+                    <span className="text-white font-bold text-sm sm:text-base">{blockchainStats.totalBlocks}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-300">Pending Transactions:</span>
-                    <span className="text-white">{blockchainStats.pendingTransactions}</span>
+                  <div className="flex justify-between items-center p-4 bg-gray-700/30 rounded-2xl">
+                    <span className="text-gray-300 text-sm sm:text-base font-medium">Pending Transactions:</span>
+                    <span className="text-white font-bold text-sm sm:text-base">{blockchainStats.pendingTransactions}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-300">Total Wallets:</span>
-                    <span className="text-white">{wallets.length}</span>
+                  <div className="flex justify-between items-center p-4 bg-gray-700/30 rounded-2xl">
+                    <span className="text-gray-300 text-sm sm:text-base font-medium">Total Wallets:</span>
+                    <span className="text-white font-bold text-sm sm:text-base">{wallets.length}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-300">Blockchain Status:</span>
-                    <Badge className="bg-green-600">Imported & Active</Badge>
+                  <div className="flex justify-between items-center p-4 bg-gray-700/30 rounded-2xl">
+                    <span className="text-gray-300 text-sm sm:text-base font-medium">Blockchain Status:</span>
+                    <Badge className="bg-green-600 px-3 py-1 rounded-full text-xs sm:text-sm">Imported & Active</Badge>
                   </div>
                 </CardContent>
               </Card>
             </TabsContent>
 
             {/* TX Explorer Tab */}
-            <TabsContent value="explorer" className="space-y-6">
-              <Card className="bg-gray-800 border-gray-700">
-                <CardHeader>
-                  <CardTitle className="text-white">Transaction Explorer</CardTitle>
+            <TabsContent value="explorer" className="space-y-4 sm:space-y-6">
+              <Card className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/60 rounded-2xl shadow-lg shadow-black/10 ring-1 ring-white/5">
+                <CardHeader className="pb-4 px-4 sm:px-6 pt-6">
+                  <CardTitle className="text-white text-lg sm:text-xl font-semibold">Transaction Explorer</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <Input
-                      placeholder="Enter transaction ID..."
-                      value={searchTxId}
-                      onChange={(e) => setSearchTxId(e.target.value)}
-                      className="bg-gray-700 border-gray-600 text-white"
-                      onKeyPress={(e) => e.key === 'Enter' && handleSearchTransaction()}
-                    />
-                    <Button onClick={handleSearchTransaction} className="w-full">
+                <CardContent className="px-4 sm:px-6 pb-6">
+                  <div className="space-y-5">
+                    <div>
+                      <Input
+                        placeholder="Enter transaction ID..."
+                        value={searchTxId}
+                        onChange={(e) => setSearchTxId(e.target.value)}
+                        className="bg-gray-700/70 border-gray-600/60 text-white rounded-xl h-11 text-sm sm:text-base"
+                        onKeyPress={(e) => e.key === 'Enter' && handleSearchTransaction()}
+                      />
+                    </div>
+                    <Button onClick={handleSearchTransaction} className="w-full bg-blue-600 hover:bg-blue-700 rounded-xl h-11 text-sm sm:text-base font-medium">
                       Search Transaction
                     </Button>
                     
                     {searchError && (
-                      <div className="p-3 bg-red-500/20 border border-red-500/50 rounded text-red-400 text-sm">
+                      <div className="p-4 bg-red-500/20 border border-red-500/50 rounded-xl text-red-400 text-sm">
                         {searchError}
                       </div>
                     )}
                     
                     {searchResult && (
-                      <Card className="bg-gray-700 border-gray-600">
-                        <CardHeader>
-                          <CardTitle className="text-white text-lg">Transaction Details</CardTitle>
+                      <Card className="bg-gray-700/50 backdrop-blur-sm border border-gray-600/60 rounded-2xl shadow-lg shadow-black/10">
+                        <CardHeader className="pb-4 px-4 sm:px-6 pt-6">
+                          <CardTitle className="text-white text-lg font-semibold">Transaction Details</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-4">
+                        <CardContent className="space-y-4 px-4 sm:px-6 pb-6">
                           <div className="grid grid-cols-1 gap-4">
-                            <div className="p-3 bg-gray-600 rounded">
-                              <Label className="text-gray-300 text-sm">Transaction ID:</Label>
-                              <div className="flex items-center gap-2 mt-1">
-                                <div className="font-mono text-white text-sm break-all bg-gray-800 p-2 rounded flex-1">
+                            <div className="p-4 bg-gray-600/50 rounded-xl border border-gray-500/30">
+                              <Label className="text-gray-300 text-sm font-medium mb-2 block">Transaction ID:</Label>
+                              <div className="flex items-start gap-2">
+                                <div className="font-mono text-white text-sm break-all bg-gray-800/50 p-3 rounded-lg flex-1 leading-relaxed">
                                   {searchResult.tx_id}
                                 </div>
                                 <Button 
@@ -1306,61 +1472,61 @@ const GSCFullWallet = () => {
                                       description: "Transaction ID copied to clipboard",
                                     });
                                   }}
-                                  className="shrink-0"
+                                  className="shrink-0 rounded-lg h-9 w-9 p-0"
                                 >
                                   <Copy className="w-4 h-4" />
                                 </Button>
                               </div>
                             </div>
                             
-                            <div className="grid grid-cols-2 gap-4">
-                              <div className="p-3 bg-gray-600 rounded">
-                                <Label className="text-gray-300 text-sm">From:</Label>
-                                <div className="font-mono text-white text-sm break-all mt-1">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              <div className="p-4 bg-gray-600/50 rounded-xl border border-gray-500/30">
+                                <Label className="text-gray-300 text-sm font-medium mb-2 block">From:</Label>
+                                <div className="font-mono text-white text-xs sm:text-sm break-all leading-relaxed bg-gray-800/30 p-2 rounded-lg">
                                   {searchResult.sender}
                                 </div>
                               </div>
-                              <div className="p-3 bg-gray-600 rounded">
-                                <Label className="text-gray-300 text-sm">To:</Label>
-                                <div className="font-mono text-white text-sm break-all mt-1">
+                              <div className="p-4 bg-gray-600/50 rounded-xl border border-gray-500/30">
+                                <Label className="text-gray-300 text-sm font-medium mb-2 block">To:</Label>
+                                <div className="font-mono text-white text-xs sm:text-sm break-all leading-relaxed bg-gray-800/30 p-2 rounded-lg">
                                   {searchResult.receiver}
                                 </div>
                               </div>
                             </div>
                             
                             <div className="grid grid-cols-2 gap-4">
-                              <div className="p-3 bg-gray-600 rounded">
-                                <Label className="text-gray-300 text-sm">Amount:</Label>
-                                <div className="text-white font-medium mt-1">
+                              <div className="p-4 bg-gray-600/50 rounded-xl border border-gray-500/30">
+                                <Label className="text-gray-300 text-sm font-medium mb-2 block">Amount:</Label>
+                                <div className="text-white font-medium text-sm sm:text-base">
                                   {searchResult.amount?.toFixed(8)} GSC
                                 </div>
                               </div>
-                              <div className="p-3 bg-gray-600 rounded">
-                                <Label className="text-gray-300 text-sm">Fee:</Label>
-                                <div className="text-white font-medium mt-1">
+                              <div className="p-4 bg-gray-600/50 rounded-xl border border-gray-500/30">
+                                <Label className="text-gray-300 text-sm font-medium mb-2 block">Fee:</Label>
+                                <div className="text-white font-medium text-sm sm:text-base">
                                   {searchResult.fee?.toFixed(8)} GSC
                                 </div>
                               </div>
                             </div>
                             
                             <div className="grid grid-cols-2 gap-4">
-                              <div className="p-3 bg-gray-600 rounded">
-                                <Label className="text-gray-300 text-sm">Block Index:</Label>
-                                <div className="text-white font-medium mt-1">
+                              <div className="p-4 bg-gray-600/50 rounded-xl border border-gray-500/30">
+                                <Label className="text-gray-300 text-sm font-medium mb-2 block">Block Index:</Label>
+                                <div className="text-white font-medium text-sm sm:text-base">
                                   {searchResult.blockIndex}
                                 </div>
                               </div>
-                              <div className="p-3 bg-gray-600 rounded">
-                                <Label className="text-gray-300 text-sm">Timestamp:</Label>
-                                <div className="text-white text-sm mt-1">
+                              <div className="p-4 bg-gray-600/50 rounded-xl border border-gray-500/30">
+                                <Label className="text-gray-300 text-sm font-medium mb-2 block">Timestamp:</Label>
+                                <div className="text-white text-sm sm:text-base">
                                   {searchResult.timestamp ? new Date(searchResult.timestamp * 1000).toLocaleString() : 'N/A'}
                                 </div>
                               </div>
                             </div>
                             
-                            <div className="p-3 bg-gray-600 rounded">
-                              <Label className="text-gray-300 text-sm">Signature:</Label>
-                              <div className="font-mono text-white text-xs break-all mt-1">
+                            <div className="p-4 bg-gray-600/50 rounded-xl border border-gray-500/30">
+                              <Label className="text-gray-300 text-sm font-medium mb-2 block">Signature:</Label>
+                              <div className="font-mono text-white text-xs break-all leading-relaxed bg-gray-800/30 p-3 rounded-lg">
                                 {searchResult.signature || 'N/A'}
                               </div>
                             </div>
@@ -1374,28 +1540,28 @@ const GSCFullWallet = () => {
             </TabsContent>
 
             {/* BC Explorer Tab */}
-            <TabsContent value="bc-explorer" className="space-y-6">
-              <Card className="bg-gray-800 border-gray-700">
-                <CardHeader>
-                  <CardTitle className="text-white text-yellow-400">Blockchain Explorer</CardTitle>
+            <TabsContent value="bc-explorer" className="space-y-4 sm:space-y-6">
+              <Card className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/60 rounded-2xl shadow-lg shadow-black/10 ring-1 ring-white/5">
+                <CardHeader className="pb-4 px-4 sm:px-6 pt-6">
+                  <CardTitle className="text-white text-lg sm:text-xl font-semibold text-yellow-400">Blockchain Explorer</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded">
-                      <h3 className="text-yellow-400 font-semibold mb-2">Imported Blockchain Data</h3>
-                      <p className="text-gray-300 text-sm">
+                <CardContent className="px-4 sm:px-6 pb-6">
+                  <div className="space-y-5">
+                    <div className="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl">
+                      <h3 className="text-yellow-400 font-semibold mb-2 text-sm sm:text-base">Imported Blockchain Data</h3>
+                      <p className="text-gray-300 text-sm leading-relaxed">
                         This blockchain explorer shows data from your imported blockchain file.
                         All balances and transactions reflect the imported state.
                       </p>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="p-3 bg-gray-700 rounded">
-                        <div className="text-sm text-gray-400">Latest Block</div>
-                        <div className="text-white font-mono">#{blockchainStats.totalBlocks - 1}</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="p-4 bg-gray-700/50 rounded-xl border border-gray-600/30">
+                        <div className="text-sm text-gray-400 mb-1">Latest Block</div>
+                        <div className="text-white font-mono text-sm sm:text-base">#{blockchainStats.totalBlocks - 1}</div>
                       </div>
-                      <div className="p-3 bg-gray-700 rounded">
-                        <div className="text-sm text-gray-400">Network Hash Rate</div>
-                        <div className="text-white">Active</div>
+                      <div className="p-4 bg-gray-700/50 rounded-xl border border-gray-600/30">
+                        <div className="text-sm text-gray-400 mb-1">Network Hash Rate</div>
+                        <div className="text-white text-sm sm:text-base">Active</div>
                       </div>
                     </div>
                   </div>

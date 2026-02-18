@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSC Ambassador Form - Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .form-input {
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+                <i class="fas fa-handshake mr-3"></i>GSC Ambassador Application
+            </h1>
+            <p class="text-xl text-gray-200">Test Form for Google Sheets Integration</p>
+        </div>
+
+        <!-- Configuration -->
+        <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-6 py-4 rounded-lg mb-8">
+            <h3 class="font-bold mb-2">⚙️ Configuration Required:</h3>
+            <p class="text-sm">Replace <code>YOUR_WEB_APP_URL</code> in the JavaScript with your deployed Google Apps Script URL.</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-white rounded-2xl shadow-2xl p-8">
+            <form id="ambassadorForm" class="space-y-6">
+                <!-- Personal Information Section -->
+                <div class="border-b pb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-user mr-2 text-purple-600"></i>Personal Information
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Full Name -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                Full Name <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" 
+                                   name="fullName" 
+                                   required
+                                   placeholder="Your full name"
+                                   class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+
+                        <!-- GSC Username -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                GSC Username <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" 
+                                   name="username" 
+                                   required
+                                   placeholder="Your GSC username"
+                                   class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+
+                        <!-- Email Address -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                Email Address <span class="text-red-500">*</span>
+                            </label>
+                            <input type="email" 
+                                   name="email" 
+                                   required
+                                   placeholder="you@example.com"
+                                   class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                Phone Number
+                            </label>
+                            <input type="tel" 
+                                   name="phone" 
+                                   placeholder="+1 234 567 8900"
+                                   class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+
+                        <!-- Country -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                Country <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" 
+                                   name="country" 
+                                   required
+                                   placeholder="Your country"
+                                   class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+
+                        <!-- City -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                City
+                            </label>
+                            <input type="text" 
+                                   name="city" 
+                                   placeholder="Your city"
+                                   class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Social Media Section -->
+                <div class="border-b pb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-share-alt mr-2 text-purple-600"></i>Social Media
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Social Media Platform -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                Social Media Platform
+                            </label>
+                            <select name="socialMedia" 
+                                    class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option value="">Select your social media platform</option>
+                                <option value="instagram">📷 Instagram</option>
+                                <option value="linkedin">💼 LinkedIn</option>
+                                <option value="youtube">🎥 YouTube</option>
+                                <option value="twitter">🐦 Twitter/X</option>
+                                <option value="facebook">📘 Facebook</option>
+                                <option value="tiktok">🎵 TikTok</option>
+                                <option value="other">🌐 Other</option>
+                            </select>
+                        </div>
+
+                        <!-- Social Media Profile Link -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                Social Media Profile Link
+                            </label>
+                            <input type="url" 
+                                   name="socialMediaLink" 
+                                   placeholder="https://instagram.com/yourprofile"
+                                   class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Application Details -->
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-comment-dots mr-2 text-purple-600"></i>Application Details
+                    </h2>
+                    
+                    <!-- Why do you want to be a GSC Ambassador? -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Why do you want to be a GSC Ambassador?
+                        </label>
+                        <textarea name="reason" 
+                                  rows="6"
+                                  placeholder="Tell us why you're interested in becoming a GSC Ambassador..."
+                                  class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-center pt-6">
+                    <button type="submit" 
+                            id="submitBtn"
+                            class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold py-4 px-8 rounded-lg hover:from-purple-700 hover:to-indigo-700 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                        <i class="fas fa-paper-plane mr-2"></i>Submit Application
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Success Message (Hidden by default) -->
+        <div id="successMessage" class="hidden mt-8 bg-green-100 border border-green-400 text-green-700 px-6 py-4 rounded-lg">
+            <i class="fas fa-check-circle mr-2"></i>
+            <strong>Success!</strong> Your ambassador application has been submitted successfully. We'll review your application and get back to you soon.
+        </div>
+
+        <!-- Error Message (Hidden by default) -->
+        <div id="errorMessage" class="hidden mt-8 bg-red-100 border border-red-400 text-red-700 px-6 py-4 rounded-lg">
+            <i class="fas fa-exclamation-circle mr-2"></i>
+            <strong>Error!</strong> <span id="errorText">There was an issue submitting your application. Please try again.</span>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - REPLACE THIS WITH YOUR DEPLOYED GOOGLE APPS SCRIPT URL
+        const GOOGLE_APPS_SCRIPT_URL = "YOUR_WEB_APP_URL"; // Replace with your actual URL
+
+        // Form submission handler
+        document.getElementById('ambassadorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Check if URL is configured
+            if (GOOGLE_APPS_SCRIPT_URL === "YOUR_WEB_APP_URL") {
+                showError("Please configure the Google Apps Script URL in the HTML file.");
+                return;
+            }
+            
+            // Get form data
+            const formData = new FormData(this);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+            
+            // Validate required fields
+            const requiredFields = ['fullName', 'username', 'email', 'country'];
+            const missingFields = requiredFields.filter(field => !data[field]);
+            
+            if (missingFields.length > 0) {
+                showError('Please fill in all required fields: ' + missingFields.join(', '));
+                return;
+            }
+            
+            // Validate email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(data.email)) {
+                showError('Please enter a valid email address.');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Submitting...';
+            submitBtn.disabled = true;
+            
+            // Send data to Google Apps Script
+            fetch(GOOGLE_APPS_SCRIPT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.status === 'success') {
+                    showSuccess();
+                    this.reset();
+                } else {
+                    showError(result.message || 'Submission failed. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showError('Network error. Please check your connection and try again.');
+            })
+            .finally(() => {
+                // Restore button state
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            });
+        });
+        
+        function showSuccess() {
+            document.getElementById('successMessage').classList.remove('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorMessage').classList.remove('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
